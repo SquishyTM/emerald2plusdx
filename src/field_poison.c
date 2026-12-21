@@ -19,23 +19,13 @@
 #include "constants/form_change_types.h"
 #include "constants/party_menu.h"
 
-static bool32 IsMonValidSpecies(struct Pokemon *pokemon)
-{
-    u16 species = GetMonData(pokemon, MON_DATA_SPECIES_OR_EGG);
-    if (species == SPECIES_NONE || species == SPECIES_EGG)
-        return FALSE;
-
-    return TRUE;
-}
-
 static bool32 AllMonsFainted(void)
 {
-    int i;
-    struct Pokemon *pokemon = gPlayerParty;
-
-    for (i = 0; i < PARTY_SIZE; i++, pokemon++)
+    for (enum PartySlot slot = 0; slot < PARTY_SIZE; slot++)
     {
-        if (IsMonValidSpecies(pokemon) && GetMonData(pokemon, MON_DATA_HP) != 0)
+        struct Pokemon *pokemon = &gParties[B_TRAINER_PLAYER][slot];
+
+        if (IsMonValidAndAliveForBattle(pokemon))
             return FALSE;
     }
     return TRUE;
@@ -43,7 +33,7 @@ static bool32 AllMonsFainted(void)
 
 static void FaintFromFieldPoison(u8 partyIdx)
 {
-    struct Pokemon *pokemon = &gPlayerParty[partyIdx];
+    struct Pokemon *pokemon = &gParties[B_TRAINER_PLAYER][partyIdx];
     u32 status = STATUS1_NONE;
 
     if (OW_POISON_DAMAGE < GEN_4)
@@ -54,10 +44,12 @@ static void FaintFromFieldPoison(u8 partyIdx)
     StringGet_Nickname(gStringVar1);
 }
 
-static bool32 MonFaintedFromPoison(u8 partyIdx)
+static bool32 MonFaintedFromPoison(enum PartySlot slot)
 {
-    struct Pokemon *pokemon = &gPlayerParty[partyIdx];
-    if (IsMonValidSpecies(pokemon) && GetMonData(pokemon, MON_DATA_HP) == ((OW_POISON_DAMAGE < GEN_4) ? 0 : 1) && GetAilmentFromStatus(GetMonData(pokemon, MON_DATA_STATUS)) == AILMENT_PSN)
+    u32 remainingHealth = (OW_POISON_DAMAGE < GEN_4) ? 0 : 1;
+    struct Pokemon *pokemon = &gParties[B_TRAINER_PLAYER][slot];
+
+    if (IsMonValidForBattle(pokemon) && GetMonData(pokemon, MON_DATA_HP) == remainingHealth && GetAilmentFromStatus(GetMonData(pokemon, MON_DATA_STATUS)) == AILMENT_PSN)
         return TRUE;
 
     return FALSE;
@@ -126,7 +118,7 @@ s32 DoPoisonFieldEffect(void)
 {
     int i;
     u32 hp;
-    struct Pokemon *pokemon = gPlayerParty;
+    struct Pokemon *pokemon = gParties[B_TRAINER_PLAYER];
     u32 numPoisoned = 0;
     u32 numFainted = 0;
 
@@ -138,7 +130,7 @@ s32 DoPoisonFieldEffect(void)
             hp = GetMonData(pokemon, MON_DATA_HP);
             if (OW_POISON_DAMAGE < GEN_4 && (hp == 0 || --hp == 0))
             {
-                TryFormChange(i, B_SIDE_PLAYER, FORM_CHANGE_FAINT);
+                TryFormChange(&gParties[B_TRAINER_PLAYER][i], FORM_CHANGE_FAINT, B_TRAINER_PLAYER);
                 numFainted++;
             }
             else if (OW_POISON_DAMAGE >= GEN_4 && (hp == 1 || --hp == 1))

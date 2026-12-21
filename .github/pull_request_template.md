@@ -12,6 +12,10 @@
 <!--- No merge conflicts with the target branch. --->
 <!--- If any of the above are not true, submit the PR as a draft. --->
 
+<!-- ⚠️ WARNING ⚠️ -->
+<!-- All contributions must not be generated or assisted by a large language model (AI). --->
+<!-- You can learn more about our AI policy by reading CONTRIBUTING.md, linked above. --->
+
 ## Description
 <!-- Detail the changes made, why they were made, and any important context. -->
 

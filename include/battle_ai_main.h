@@ -10,28 +10,6 @@ typedef s32 (*AiScoreFunc)(u32, u32, u32, s32);
 #define AI_IS_FASTER   1
 #define AI_IS_SLOWER   -1
 
-// for stat increasing / decreasing scores
-enum StatChange
-{
-    STAT_CHANGE_ATK,
-    STAT_CHANGE_DEF,
-    STAT_CHANGE_SPEED,
-    STAT_CHANGE_SPATK,
-    STAT_CHANGE_SPDEF,
-    STAT_CHANGE_ATK_2,
-    STAT_CHANGE_DEF_2,
-    STAT_CHANGE_SPEED_2,
-    STAT_CHANGE_SPATK_2,
-    STAT_CHANGE_SPDEF_2,
-    STAT_CHANGE_ATK_3,
-    STAT_CHANGE_DEF_3,
-    STAT_CHANGE_SPEED_3,
-    STAT_CHANGE_SPATK_3,
-    STAT_CHANGE_SPDEF_3,
-    STAT_CHANGE_ACC,
-    STAT_CHANGE_EVASION
-};
-
 #define BEST_DAMAGE_MOVE         1  // Move with the most amount of hits with the best accuracy/effect
 #define POWERFUL_STATUS_MOVE     10 // Moves with this score will be chosen over a move that faints target
 #define NO_DAMAGE_OR_FAILS      -20 // Move fails or does no damage
@@ -72,10 +50,6 @@ enum MoveComparisonResult
 #define SET_SCORE(battler, movesetIndex, val) \
     do \
     { \
-        if (TESTING) \
-        { \
-            TestRunner_Battle_AISetScore(__FILE__, __LINE__, battler, movesetIndex, val); \
-        } \
         gAiThinkingStruct->score[movesetIndex] = val; \
     } while (0) \
 
@@ -84,7 +58,7 @@ enum MoveComparisonResult
     { \
         if (TESTING) \
         { \
-            TestRunner_Battle_AIAdjustScore(__FILE__, __LINE__, battlerAtk, gAiThinkingStruct->movesetIndex, val); \
+            TestRunner_Battle_AIAdjustScore(__FILE__, __LINE__, battlerAtk, gAiThinkingStruct->movesetIndex, battlerDef, val); \
         } \
         score += val; \
     } while (0) \
@@ -94,7 +68,7 @@ enum MoveComparisonResult
     { \
     if (TESTING) \
         { \
-            TestRunner_Battle_AIAdjustScore(__FILE__, __LINE__, battlerAtk, gAiThinkingStruct->movesetIndex, val); \
+            TestRunner_Battle_AIAdjustScore(__FILE__, __LINE__, battlerAtk, gAiThinkingStruct->movesetIndex, battlerDef, val); \
         } \
         score += val; \
         return score; \
@@ -105,7 +79,7 @@ enum MoveComparisonResult
     { \
         if (TESTING) \
         { \
-            TestRunner_Battle_AIAdjustScore(__FILE__, __LINE__, battlerAtk, gAiThinkingStruct->movesetIndex, val); \
+            TestRunner_Battle_AIAdjustScore(__FILE__, __LINE__, battlerAtk, gAiThinkingStruct->movesetIndex, battlerDef, val); \
         } \
         (*score) += val; \
     } while (0) \
@@ -122,15 +96,20 @@ enum MoveComparisonResult
     return score;                   \
 }
 
+void BattleAI_SetupAIData(u8 defaultScoreMoves, enum BattlerId battler);
 void BattleAI_SetupItems(void);
 void BattleAI_SetupFlags(void);
-void BattleAI_SetupAIData(u8 defaultScoreMoves, u32 battler);
-void ComputeBattlerDecisions(u32 battler);
-u32 BattleAI_ChooseMoveIndex(u32 battler);
+void ComputeAiBattlerDecisions(enum BattlerId battler);
+enum MoveSlot BattleAI_ChooseMoveIndex(enum BattlerId battler);
 void Ai_InitPartyStruct(void);
-void Ai_UpdateSwitchInData(u32 battler);
-void Ai_UpdateFaintData(u32 battler);
+void Ai_UpdateSwitchInData(enum BattlerId battler);
+void Ai_UpdateFaintData(enum BattlerId battler);
 void SetAiLogicDataForTurn(struct AiLogicData *aiData);
-void ResetDynamicAiFunc(void);
+void ResetDynamicAiFunctions(void);
+void AI_TrySwitchOrUseItem(enum BattlerId battler);
+void CalcBattlerAiMovesData(struct AiLogicData *aiData, enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 weather, enum BattleTerrain terrain);
+void AIDebugTimerStart(void);
+void AIDebugTimerEnd(void);
+u64 GetAiFlags(u16 trainerId, enum BattlerId battler);
 
 #endif // GUARD_BATTLE_AI_MAIN_H
