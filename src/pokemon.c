@@ -3461,8 +3461,6 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, enum Item item, enum PartySlot 
     u8 effectFlags;
     s8 evChange;
     u16 evCount;
-    u8 levelBefore;
-    bool8 didLevelUp = FALSE;
     bool8 isLevelUpItem;
 
     // Determine the EV cap to use
@@ -3479,7 +3477,6 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, enum Item item, enum PartySlot 
     // Get item effect
     itemEffect = GetItemEffect(item);
     isLevelUpItem = (itemEffect[3] & ITEM3_LEVEL_UP) != 0;
-    levelBefore = GetMonData(mon, MON_DATA_LEVEL, NULL);
 
     // Do item effect
     for (i = 0; i < ITEM_EFFECT_ARG_START; i++)
@@ -3620,7 +3617,7 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, enum Item item, enum PartySlot 
                     {
                         u32 currentHP = GetMonData(mon, MON_DATA_HP);
                         u32 maxHP = GetMonData(mon, MON_DATA_MAX_HP);
-                        if (isLevelUpItem && !didLevelUp && (effectFlags & (ITEM4_REVIVE >> 2)))
+                        if (isLevelUpItem && (effectFlags & (ITEM4_REVIVE >> 2)))
                         {
                             itemEffectParam++;
                             break;
